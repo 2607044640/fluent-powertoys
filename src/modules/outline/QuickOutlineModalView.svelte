@@ -352,7 +352,7 @@
                         <!-- Level Badge -->
                         {#if settings.showLevelBadges}
                             <span class="a1-level-badge badge-h{item.node.level}">
-                                H{item.node.level}
+                                {item.node.level}
                             </span>
                         {/if}
 

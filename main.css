@@ -83,29 +83,41 @@
   flex-shrink: 0;
 }
 .a1-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  font-size: 12px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: all 0.15s ease;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--background-modifier-border) !important;
+  background: var(--background-primary) !important;
+  color: var(--text-muted) !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  transition: all 0.15s ease !important;
 }
 .a1-btn:hover {
-  background: var(--background-modifier-hover);
-  color: var(--text-normal);
+  background: var(--background-modifier-hover) !important;
+  border-color: var(--interactive-accent) !important;
+  color: var(--text-normal) !important;
+}
+.a1-btn svg {
+  display: block !important;
+  stroke: currentColor !important;
+  flex-shrink: 0 !important;
 }
 .a1-btn-close {
-  padding: 4px 6px;
-  color: var(--text-muted);
+  padding: 0 6px !important;
+  width: 28px !important;
+  color: var(--text-muted) !important;
 }
 .a1-btn-close:hover {
-  background: var(--background-modifier-error-hover, rgba(235, 87, 87, 0.15));
-  color: var(--text-error, #eb5757);
+  background: var(--background-modifier-error-hover, rgba(235, 87, 87, 0.15)) !important;
+  border-color: rgba(235, 87, 87, 0.3) !important;
+  color: var(--text-error, #eb5757) !important;
 }
 .a1-outline-search-wrapper {
   position: relative;
@@ -207,31 +219,49 @@
   border-radius: 2px;
   background: var(--interactive-accent);
 }
-.a1-chevron-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  border-radius: 4px;
-  flex-shrink: 0;
-  transition: transform 0.15s ease, color 0.15s ease;
+.a1-chevron-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--text-muted) !important;
+  cursor: pointer !important;
+  border-radius: 4px !important;
+  flex-shrink: 0 !important;
+  transition:
+    transform 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.15s ease,
+    background-color 0.15s ease !important;
 }
-.a1-chevron-btn:hover {
-  color: var(--text-normal);
-  background: var(--background-modifier-hover);
+.a1-chevron-icon:hover {
+  color: var(--text-normal) !important;
+  background: var(--background-modifier-hover) !important;
 }
-.a1-chevron-btn.is-collapsed {
-  transform: rotate(-90deg);
+.a1-chevron-icon.is-collapsed {
+  transform: rotate(-90deg) !important;
+}
+.a1-chevron-icon svg {
+  display: block !important;
+  width: 14px !important;
+  height: 14px !important;
+  stroke: currentColor !important;
+  pointer-events: none !important;
 }
 .a1-chevron-placeholder {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
+  display: inline-block !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  flex-shrink: 0 !important;
 }
 .a1-level-badge {
   font-size: 10px;

@@ -4,10 +4,8 @@
     import type { HeadingNode, FlattenedHeadingItem, QuickOutlineSettings } from "../../types";
     import {
         buildHeadingTree,
-        flattenHeadingTree,
         findCurrentHeadingLine,
         jumpToHeading,
-        cleanHeadingText,
     } from "./OutlineService";
 
     export let app: App;
@@ -17,50 +15,53 @@
     export let settings: QuickOutlineSettings;
     export let onClose: () => void;
 
-    let tree: HeadingNode[] = [];
+    // Build heading tree ONCE (stable reference, do not re-create on each click)
+    const tree: HeadingNode[] = buildHeadingTree(headings);
+    const currentLine: number | null = findCurrentHeadingLine(headings, activeView);
+
+    // Track collapsed node IDs using a reactive Set
+    let collapsedIds: Set<string> = new Set();
+
+    // Initialize fold state based on settings
+    if (!settings.defaultExpandAll) {
+        collapseAll();
+    }
+
     let searchQuery = "";
     let searchInputEl: HTMLInputElement;
     let listContainerEl: HTMLElement;
     let selectedIndex = 0;
-    let currentLine: number | null = null;
 
-    // Build tree upon initialization
-    $: {
-        tree = buildHeadingTree(headings);
-        if (!settings.defaultExpandAll) {
-            collapseAllNodes(tree);
-        }
-        currentLine = findCurrentHeadingLine(headings, activeView);
-    }
-
-    function collapseAllNodes(nodes: HeadingNode[]) {
-        for (const node of nodes) {
-            node.collapsed = true;
-            if (node.children.length > 0) {
-                collapseAllNodes(node.children);
+    function collapseAll() {
+        const ids = new Set<string>();
+        function collect(nodes: HeadingNode[]) {
+            for (const node of nodes) {
+                if (node.children && node.children.length > 0) {
+                    ids.add(node.id);
+                    collect(node.children);
+                }
             }
         }
-        tree = [...tree];
+        collect(tree);
+        collapsedIds = ids;
     }
 
-    function expandAllNodes(nodes: HeadingNode[]) {
-        for (const node of nodes) {
-            node.collapsed = false;
-            if (node.children.length > 0) {
-                expandAllNodes(node.children);
-            }
-        }
-        tree = [...tree];
+    function expandAll() {
+        collapsedIds = new Set();
     }
 
-    function toggleNodeCollapse(node: HeadingNode, event: MouseEvent) {
+    function toggleNode(node: HeadingNode, event: MouseEvent) {
         event.stopPropagation();
-        node.collapsed = !node.collapsed;
-        tree = [...tree];
+        if (collapsedIds.has(node.id)) {
+            collapsedIds.delete(node.id);
+        } else {
+            collapsedIds.add(node.id);
+        }
+        collapsedIds = new Set(collapsedIds);
     }
 
-    // Filter and compute visible items
-    $: visibleItems = computeVisibleItems(tree, searchQuery, currentLine);
+    // Filter and compute visible items reactively
+    $: visibleItems = computeVisibleItems(tree, searchQuery, currentLine, collapsedIds);
 
     // Keep selectedIndex in bounds
     $: {
@@ -72,41 +73,52 @@
     function computeVisibleItems(
         nodes: HeadingNode[],
         query: string,
-        activeLine: number | null
+        activeLine: number | null,
+        collapsed: Set<string>
     ): FlattenedHeadingItem[] {
         const trimmed = query.trim().toLowerCase();
         if (!trimmed) {
-            const flattened = flattenHeadingTree(nodes);
-            return flattened
-                .filter((item) => item.visible)
-                .map((item) => ({
-                    ...item,
-                    isCurrent: activeLine !== null && item.node.line === activeLine,
-                    isMatched: false,
-                }));
+            const result: FlattenedHeadingItem[] = [];
+            function walk(list: HeadingNode[], depth = 0, parentVisible = true) {
+                for (const item of list) {
+                    const isCollapsed = collapsed.has(item.id);
+                    result.push({
+                        node: item,
+                        depth,
+                        visible: parentVisible,
+                        isCurrent: activeLine !== null && item.line === activeLine,
+                        isMatched: false,
+                    });
+                    if (item.children && item.children.length > 0) {
+                        const childVisible = parentVisible && !isCollapsed;
+                        walk(item.children, depth + 1, childVisible);
+                    }
+                }
+            }
+            walk(nodes, 0, true);
+            return result.filter((item) => item.visible);
         }
 
-        // When searching, match any node containing query
+        // When searching, match all nodes matching query
         const matches: FlattenedHeadingItem[] = [];
-        function searchNodes(nodeList: HeadingNode[], depth = 0) {
-            for (const node of nodeList) {
-                const text = (node.cleanHeading + " " + node.heading).toLowerCase();
-                const matched = text.includes(trimmed);
-                if (matched) {
+        function search(list: HeadingNode[], depth = 0) {
+            for (const item of list) {
+                const text = (item.cleanHeading + " " + item.heading).toLowerCase();
+                if (text.includes(trimmed)) {
                     matches.push({
-                        node,
+                        node: item,
                         depth,
                         visible: true,
-                        isCurrent: activeLine !== null && node.line === activeLine,
+                        isCurrent: activeLine !== null && item.line === activeLine,
                         isMatched: true,
                     });
                 }
-                if (node.children.length > 0) {
-                    searchNodes(node.children, depth + 1);
+                if (item.children && item.children.length > 0) {
+                    search(item.children, depth + 1);
                 }
             }
         }
-        searchNodes(nodes, 0);
+        search(nodes, 0);
         return matches;
     }
 
@@ -189,7 +201,6 @@
         if (settings.autoFocusSearch && searchInputEl) {
             searchInputEl.focus();
         }
-        // Set initial selected item to current line if available
         if (currentLine !== null && visibleItems.length > 0) {
             const currentIndex = visibleItems.findIndex((item) => item.node.line === currentLine);
             if (currentIndex !== -1) {
@@ -222,10 +233,11 @@
                     type="button"
                     class="a1-btn a1-btn-ghost"
                     title="全部展开"
-                    on:click={() => expandAllNodes(tree)}
+                    on:click={expandAll}
                 >
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="6 9 12 15 18 9"></polyline>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="7 13 12 18 17 13"></polyline>
+                        <polyline points="7 6 12 11 17 6"></polyline>
                     </svg>
                     <span>展开</span>
                 </button>
@@ -234,10 +246,11 @@
                     type="button"
                     class="a1-btn a1-btn-ghost"
                     title="全部折叠"
-                    on:click={() => collapseAllNodes(tree)}
+                    on:click={collapseAll}
                 >
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="18 15 12 9 6 15"></polyline>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="17 11 12 6 7 11"></polyline>
+                        <polyline points="17 18 12 13 7 18"></polyline>
                     </svg>
                     <span>折叠</span>
                 </button>
@@ -248,9 +261,9 @@
                     title="跳至文首 (Top)"
                     on:click={handleJumpToTop}
                 >
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="18 15 12 9 6 15"></polyline>
-                        <line x1="12" y1="9" x2="12" y2="21"></line>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="19" x2="12" y2="5"></line>
+                        <polyline points="5 12 12 5 19 12"></polyline>
                     </svg>
                     <span>文首</span>
                 </button>
@@ -261,7 +274,7 @@
                     title="关闭 (Esc)"
                     on:click={onClose}
                 >
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
@@ -313,22 +326,25 @@
                         class="a1-outline-item level-{item.node.level}"
                         class:is-selected={idx === selectedIndex}
                         class:is-current={item.isCurrent}
-                        style="padding-left: {item.depth * 22 + 12}px;"
+                        style="padding-left: {item.depth * 20 + 10}px;"
                         on:click={() => handleHeadingClick(item.node)}
                     >
-                        <!-- Chevron fold toggle -->
+                        <!-- Chevron fold toggle (using span to avoid Obsidian native button styling) -->
                         {#if item.node.children && item.node.children.length > 0 && !searchQuery}
-                            <button
-                                type="button"
-                                class="a1-chevron-btn"
-                                class:is-collapsed={item.node.collapsed}
-                                on:click={(e) => toggleNodeCollapse(item.node, e)}
-                                title={item.node.collapsed ? "展开子标题" : "折叠子标题"}
+                            <!-- svelte-ignore a11y-click-events-have-key-events -->
+                            <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
+                            <span
+                                class="a1-chevron-icon"
+                                class:is-collapsed={collapsedIds.has(item.node.id)}
+                                on:click={(e) => toggleNode(item.node, e)}
+                                title={collapsedIds.has(item.node.id) ? "展开子标题" : "折叠子标题"}
+                                role="button"
+                                tabindex="0"
                             >
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="6 9 12 15 18 9"></polyline>
                                 </svg>
-                            </button>
+                            </span>
                         {:else}
                             <span class="a1-chevron-placeholder"></span>
                         {/if}

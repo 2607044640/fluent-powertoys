@@ -1,0 +1,30 @@
+{
+  "name": "a1-powertoys",
+  "version": "1.0.0",
+  "description": "Modular productivity toolkit for Obsidian, featuring floating quick outline and power utilities.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "node esbuild.config.mjs production"
+  },
+  "keywords": [
+    "obsidian",
+    "plugin",
+    "powertoys",
+    "outline",
+    "toc",
+    "productivity"
+  ],
+  "author": "Jeff1024",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "builtin-modules": "^3.3.0",
+    "esbuild": "^0.20.0",
+    "esbuild-svelte": "^0.8.0",
+    "obsidian": "latest",
+    "svelte": "^4.2.0",
+    "svelte-preprocess": "^5.1.0",
+    "typescript": "5.3.3"
+  }
+}

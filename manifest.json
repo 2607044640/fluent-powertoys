@@ -1,0 +1,9 @@
+{
+  "id": "a1-powertoys",
+  "name": "A1 PowerToys",
+  "version": "1.0.0",
+  "minAppVersion": "0.15.0",
+  "description": "Modular productivity toolkit for Obsidian, featuring floating quick outline and power utilities.",
+  "author": "Jeff1024",
+  "isDesktopOnly": false
+}

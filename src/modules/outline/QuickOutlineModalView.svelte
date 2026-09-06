@@ -15,14 +15,13 @@
     export let settings: QuickOutlineSettings;
     export let onClose: () => void;
 
-    // Build heading tree ONCE (stable reference, do not re-create on each click)
+    // Stable heading tree
     const tree: HeadingNode[] = buildHeadingTree(headings);
     const currentLine: number | null = findCurrentHeadingLine(headings, activeView);
 
     // Track collapsed node IDs using a reactive Set
     let collapsedIds: Set<string> = new Set();
 
-    // Initialize fold state based on settings
     if (!settings.defaultExpandAll) {
         collapseAll();
     }
@@ -31,6 +30,7 @@
     let searchInputEl: HTMLInputElement;
     let listContainerEl: HTMLElement;
     let selectedIndex = 0;
+    let isComposing = false;
 
     function collapseAll() {
         const ids = new Set<string>();
@@ -136,13 +136,21 @@
         }
     }
 
+    // Unified key handling with full IME composition support
     function handleKeydown(event: KeyboardEvent) {
+        // 1. If currently in Chinese IME composition, do NOT intercept navigation or submit keys!
+        if (event.isComposing || isComposing || event.keyCode === 229) {
+            return;
+        }
+
+        // 2. Escape closes modal immediately
         if (event.key === "Escape") {
             event.preventDefault();
             onClose();
             return;
         }
 
+        // 3. Arrow navigation keeps focus in search input while moving visual selection
         if (event.key === "ArrowDown") {
             event.preventDefault();
             if (visibleItems.length > 0) {
@@ -161,6 +169,7 @@
             return;
         }
 
+        // 4. Enter jumps to highlighted item
         if (event.key === "Enter") {
             event.preventDefault();
             if (visibleItems.length > 0 && visibleItems[selectedIndex]) {
@@ -168,6 +177,42 @@
             }
             return;
         }
+
+        // 5. If focus is NOT in search input, redirect typing into search input
+        if (document.activeElement !== searchInputEl) {
+            if (
+                event.ctrlKey || event.altKey || event.metaKey ||
+                ["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock"].includes(event.key) ||
+                event.key.startsWith("F")
+            ) {
+                return;
+            }
+
+            // Printable character or Chinese IME started while outside input
+            if (event.key === "Process" || event.keyCode === 229) {
+                searchInputEl?.focus();
+            } else if (event.key === "Backspace") {
+                searchInputEl?.focus();
+                if (searchQuery.length > 0) {
+                    event.preventDefault();
+                    searchQuery = searchQuery.slice(0, -1);
+                }
+            } else if (event.key.length === 1 && !event.isComposing) {
+                searchInputEl?.focus();
+                event.preventDefault();
+                searchQuery += event.key;
+            }
+        }
+    }
+
+    function handleCompositionStart() {
+        isComposing = true;
+    }
+
+    function handleCompositionEnd(e: CompositionEvent) {
+        isComposing = false;
+        // Ensure Svelte value is strictly synced with composed Chinese characters
+        searchQuery = (e.target as HTMLInputElement).value;
     }
 
     async function scrollToSelected() {
@@ -213,25 +258,40 @@
 
 <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 <div class="a1-quick-outline" on:keydown={handleKeydown} role="region" aria-label="Quick Outline">
-    <!-- Header -->
+    <!-- Header: Single unified top bar with Search on Left and Action Buttons on Right -->
     <header class="a1-outline-header">
-        <div class="a1-outline-title-row">
-            <div class="a1-outline-note-info">
-                <svg class="a1-outline-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="16" y1="13" x2="8" y2="13"></line>
-                    <line x1="16" y1="17" x2="8" y2="17"></line>
-                    <polyline points="10 9 9 9 8 9"></polyline>
+        <div class="a1-outline-top-bar">
+            <!-- Search Bar -->
+            <div class="a1-outline-search-wrapper">
+                <svg class="a1-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <span class="a1-outline-note-title" title={file.basename}>{file.basename}</span>
-                <span class="a1-outline-badge">{headings.length} 标题</span>
+                <input
+                    type="text"
+                    bind:this={searchInputEl}
+                    bind:value={searchQuery}
+                    on:compositionstart={handleCompositionStart}
+                    on:compositionend={handleCompositionEnd}
+                    placeholder="搜索大纲标题 (↑↓ 移动选择，Enter 跳转并退出，Esc 关闭)..."
+                    class="a1-outline-search-input"
+                />
+                {#if searchQuery}
+                    <button
+                        type="button"
+                        class="a1-search-clear"
+                        on:click={() => { searchQuery = ""; searchInputEl?.focus(); }}
+                    >
+                        ×
+                    </button>
+                {/if}
             </div>
 
+            <!-- Action Buttons on Right -->
             <div class="a1-outline-actions">
                 <button
                     type="button"
-                    class="a1-btn a1-btn-ghost"
+                    class="a1-btn"
                     title="全部展开"
                     on:click={expandAll}
                 >
@@ -244,7 +304,7 @@
 
                 <button
                     type="button"
-                    class="a1-btn a1-btn-ghost"
+                    class="a1-btn"
                     title="全部折叠"
                     on:click={collapseAll}
                 >
@@ -257,7 +317,7 @@
 
                 <button
                     type="button"
-                    class="a1-btn a1-btn-ghost"
+                    class="a1-btn"
                     title="跳至文首 (Top)"
                     on:click={handleJumpToTop}
                 >
@@ -280,30 +340,6 @@
                     </svg>
                 </button>
             </div>
-        </div>
-
-        <!-- Search Bar -->
-        <div class="a1-outline-search-wrapper">
-            <svg class="a1-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input
-                type="text"
-                bind:this={searchInputEl}
-                bind:value={searchQuery}
-                placeholder="搜索大纲标题 (↑↓ 移动，Enter 跳转并退出，Esc 关闭)..."
-                class="a1-outline-search-input"
-            />
-            {#if searchQuery}
-                <button
-                    type="button"
-                    class="a1-search-clear"
-                    on:click={() => { searchQuery = ""; searchInputEl?.focus(); }}
-                >
-                    ×
-                </button>
-            {/if}
         </div>
     </header>
 
@@ -329,7 +365,7 @@
                         style="padding-left: {item.depth * 20 + 10}px;"
                         on:click={() => handleHeadingClick(item.node)}
                     >
-                        <!-- Chevron fold toggle (using span to avoid Obsidian native button styling) -->
+                        <!-- Chevron fold toggle -->
                         {#if item.node.children && item.node.children.length > 0 && !searchQuery}
                             <!-- svelte-ignore a11y-click-events-have-key-events -->
                             <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
@@ -349,7 +385,7 @@
                             <span class="a1-chevron-placeholder"></span>
                         {/if}
 
-                        <!-- Level Badge -->
+                        <!-- Level Badge (numbers only) -->
                         {#if settings.showLevelBadges}
                             <span class="a1-level-badge badge-h{item.node.level}">
                                 {item.node.level}
@@ -373,12 +409,4 @@
             </ul>
         {/if}
     </main>
-
-    <!-- Footer Help -->
-    <footer class="a1-outline-footer">
-        <span class="a1-footer-item"><kbd>↑</kbd><kbd>↓</kbd> 移动选择</span>
-        <span class="a1-footer-item"><kbd>Enter</kbd> 跳转并关闭</span>
-        <span class="a1-footer-item"><kbd>Esc</kbd> 退出</span>
-        <span class="a1-footer-hint">支持拼音与关键词快速过滤</span>
-    </footer>
 </div>

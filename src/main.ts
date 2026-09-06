@@ -1,11 +1,11 @@
 import { Plugin, MarkdownView, Notice, TFile } from "obsidian";
-import { A1PowerToysSettings, DEFAULT_SETTINGS } from "./types";
-import { A1PowerToysSettingTab } from "./settings";
+import type { A1PowerToysSettings } from "./types";
+import { DEFAULT_SETTINGS, A1PowerToysSettingTab } from "./settings";
 import { QuickOutlineModal } from "./modules/outline/QuickOutlineModal";
 import "./styles.css";
 
 export default class A1PowerToysPlugin extends Plugin {
-    settings: A1PowerToysSettings;
+    settings!: A1PowerToysSettings;
 
     async onload(): Promise<void> {
         console.log("Loading A1 PowerToys plugin...");

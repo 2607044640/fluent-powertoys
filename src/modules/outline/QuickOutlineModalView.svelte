@@ -200,6 +200,7 @@
     });
 </script>
 
+<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 <div class="a1-quick-outline" on:keydown={handleKeydown} role="region" aria-label="Quick Outline">
     <!-- Header -->
     <header class="a1-outline-header">
@@ -306,6 +307,8 @@
         {:else}
             <ul class="a1-outline-tree">
                 {#each visibleItems as item, idx (item.node.id)}
+                    <!-- svelte-ignore a11y-click-events-have-key-events -->
+                    <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
                     <li
                         class="a1-outline-item level-{item.node.level}"
                         class:is-selected={idx === selectedIndex}

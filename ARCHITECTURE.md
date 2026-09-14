@@ -12,18 +12,18 @@ Obsidian host plugin. `onload` loads settings, registers `A1PowerToysSettingTab`
 
 ## Progressive Router
 
-| Subsystem | Live source | Open when | Doc |
+| Subsystem | Doc | Owns | Do not put here |
 |---|---|---|---|
-| Plugin host | `src/main.ts` | `onload`, command `open-quick-outline`, `openQuickOutlineModal` | [plugin-host](./docs/modules/plugin-host.md) |
-| Settings | `src/settings.ts`, `A1PowerToysSettings` in `src/types.ts` | defaults, `A1PowerToysSettingTab.display` | [settings](./docs/modules/settings.md) |
-| Outline service | `src/modules/outline/OutlineService.ts`, heading types in `src/types.ts` | tree, current heading, jump | [outline-service](./docs/modules/outline-service.md) |
-| Quick Outline UI | `QuickOutlineModal.ts`, `QuickOutlineModalView.svelte`, `src/styles.css` | modal chrome, search, IME, tree UX | [quick-outline-ui](./docs/modules/quick-outline-ui.md) |
+| Plugin host | [plugin-host](./docs/modules/plugin-host.md) | `src/main.ts` lifecycle, command `open-quick-outline`, `openQuickOutlineModal` | Heading tree, Svelte markup, setting widgets |
+| Settings | [settings](./docs/modules/settings.md) | `src/settings.ts`, `A1PowerToysSettings` in `src/types.ts` | Modal open, heading parse, jump |
+| Outline service | [outline-service](./docs/modules/outline-service.md) | `OutlineService.ts`, heading types in `src/types.ts` | Modal chrome, `saveSettings`, commands |
+| Quick Outline UI | [quick-outline-ui](./docs/modules/quick-outline-ui.md) | `QuickOutlineModal.ts`, `QuickOutlineModalView.svelte`, `src/styles.css` | `metadataCache` fetch, persistence |
 
 ## Boot Path
 
 1. `A1PowerToysPlugin.onload` → `loadSettings` → `addSettingTab` → `addCommand({ id: "open-quick-outline" })`.
 2. Command `checkCallback` requires a `TFile` (MarkdownView file or `getActiveFile`); then `openQuickOutlineModal(file, activeView)`.
-3. If `settings.outline.enabled` is false → `Notice` and return; else `metadataCache.getFileCache(file).headings` → `new QuickOutlineModal(...).open()`.
+3. If `settings.outline.enabled` is false → `Notice` and return; else `metadataCache.getFileCache(file)?.headings ?? []` → `new QuickOutlineModal(...).open()`.
 4. Modal mounts the Svelte view; the view calls `buildHeadingTree`, `findCurrentHeadingLine`, and `jumpToHeading`.
 
 ## Shared Contracts (`src/types.ts`)
@@ -40,7 +40,7 @@ Obsidian host plugin. `onload` loads settings, registers `A1PowerToysSettingTab`
 | Path | Role |
 |---|---|
 | `src/svelte.d.ts` | `*.svelte` / `*.css` module shims |
-| `esbuild.config.mjs` | CJS bundle, Svelte plugin (`css: "injected"`), copy CSS → `styles.css` |
+| `esbuild.config.mjs` | CJS `src/main.ts` → `main.js`; Svelte `css: "injected"`; `copyCssPlugin` copies `main.css` or `src/styles.css` → `styles.css` |
 | `manifest.json` / `versions.json` | Plugin id/version; `1.0.0` → min app `0.15.0` |
 
 Hierarchy is one level: this file → `docs/modules/*.md`. New utilities get a sibling namespace on `A1PowerToysSettings` and a new row in the router table, not nested docs.

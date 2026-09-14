@@ -2,7 +2,7 @@
 
 Obsidian plugin (`id`: `a1-powertoys`, v1.0.0). Modular productivity host. The implemented module is **Quick Outline**: a large floating heading tree with search, fold, and jump.
 
-Architecture (subsystems, invariants, module map): [A1PowerToys_Architecture.md](./A1PowerToys_Architecture.md).
+Architecture: [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ## Install and build
 
@@ -14,11 +14,11 @@ Architecture (subsystems, invariants, module map): [A1PowerToys_Architecture.md]
 
 Command palette: **Open Quick Outline (快速悬浮大纲)** (`open-quick-outline`). No default hotkey (assign one in Obsidian Hotkeys). Requires an active file. If the module is disabled in settings, a Notice is shown and the modal does not open.
 
-Headings come from `metadataCache` (not a second Markdown parse). The modal size follows Settings (default 85% × 85%).
+Headings come from `metadataCache` (not a second Markdown parse). Wiki and markdown links in titles display as cleaned text. The modal size follows Settings (default 85% × 85%).
 
 | Input | Effect |
 |---|---|
-| Type in search (IME-safe) | Filter headings; matches ignore fold |
+| Type in search (IME-safe; typing still goes to search if the list is focused) | Filter headings; matches ignore fold |
 | ↑ / ↓ | Move selection; Enter jumps |
 | Esc / close | Dismiss |
 | Chevron, 展开, 折叠 | Fold one node / expand all / collapse all |
@@ -37,20 +37,7 @@ Settings → A1 PowerToys:
 | Modal Width / Height (%) | 85 (40–98) | `vw` / `vh` on the modal |
 | Auto-close on jump | on | Close after heading or 文首 |
 | Auto-focus search | on | Focus the search box on open |
-| Show level badges | on | H1–H6 pills |
+| Show level badges | on | Numeric 1–6 pills (not `H1` prefixes) |
 | Default expand all | on | If off, all parents start collapsed |
 
 “More Power Modules” is placeholder copy; no other modules are registered.
-
-## Layout
-
-| Path | Role |
-|---|---|
-| `src/main.ts` | `A1PowerToysPlugin` |
-| `src/settings.ts` / `src/types.ts` | Tab + persisted types |
-| `src/modules/outline/OutlineService.ts` | Tree, current line, jump |
-| `src/modules/outline/QuickOutlineModal.ts` | Modal shell |
-| `src/modules/outline/QuickOutlineModalView.svelte` | Tree UI |
-| `src/styles.css` | Modal and tree styles |
-
-Module docs: [plugin-host](./docs/modules/plugin-host.md), [settings](./docs/modules/settings.md), [outline-service](./docs/modules/outline-service.md), [quick-outline-ui](./docs/modules/quick-outline-ui.md).

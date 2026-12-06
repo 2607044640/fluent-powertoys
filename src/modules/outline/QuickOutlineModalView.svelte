@@ -139,7 +139,7 @@
     // Unified key handling with full IME composition support
     function handleKeydown(event: KeyboardEvent) {
         // 1. If currently in Chinese IME composition, do NOT intercept navigation or submit keys!
-        if (event.isComposing || isComposing || event.keyCode === 229) {
+        if (event.isComposing || isComposing || event.key === "Process") {
             return;
         }
 
@@ -189,7 +189,7 @@
             }
 
             // Printable character or Chinese IME started while outside input
-            if (event.key === "Process" || event.keyCode === 229) {
+            if (event.key === "Process") {
                 searchInputEl?.focus();
             } else if (event.key === "Backspace") {
                 searchInputEl?.focus();
@@ -273,7 +273,7 @@
                     bind:value={searchQuery}
                     on:compositionstart={handleCompositionStart}
                     on:compositionend={handleCompositionEnd}
-                    placeholder="搜索大纲标题 (↑↓ 移动选择，Enter 跳转并退出，Esc 关闭)..."
+                    placeholder="Search headings (↑↓ navigate, Enter jump & close, Esc close)..."
                     class="a1-outline-search-input"
                 />
                 {#if searchQuery}
@@ -292,46 +292,46 @@
                 <button
                     type="button"
                     class="a1-btn"
-                    title="全部展开"
+                    title="Expand all"
                     on:click={expandAll}
                 >
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="7 13 12 18 17 13"></polyline>
                         <polyline points="7 6 12 11 17 6"></polyline>
                     </svg>
-                    <span>展开</span>
+                    <span>Expand</span>
                 </button>
 
                 <button
                     type="button"
                     class="a1-btn"
-                    title="全部折叠"
+                    title="Collapse all"
                     on:click={collapseAll}
                 >
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="17 11 12 6 7 11"></polyline>
                         <polyline points="17 18 12 13 7 18"></polyline>
                     </svg>
-                    <span>折叠</span>
+                    <span>Collapse</span>
                 </button>
 
                 <button
                     type="button"
                     class="a1-btn"
-                    title="跳至文首 (Top)"
+                    title="Jump to top"
                     on:click={handleJumpToTop}
                 >
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="12" y1="19" x2="12" y2="5"></line>
                         <polyline points="5 12 12 5 19 12"></polyline>
                     </svg>
-                    <span>文首</span>
+                    <span>Top</span>
                 </button>
 
                 <button
                     type="button"
                     class="a1-btn a1-btn-close"
-                    title="关闭 (Esc)"
+                    title="Close (Esc)"
                     on:click={onClose}
                 >
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
@@ -348,9 +348,9 @@
         {#if visibleItems.length === 0}
             <div class="a1-outline-empty">
                 {#if searchQuery}
-                    <p>未找到与 "{searchQuery}" 匹配的标题</p>
+                    <p>No headings matching "{searchQuery}"</p>
                 {:else}
-                    <p>当前笔记暂无大纲标题</p>
+                    <p>No headings in this note</p>
                 {/if}
             </div>
         {:else}
@@ -373,7 +373,7 @@
                                 class="a1-chevron-icon"
                                 class:is-collapsed={collapsedIds.has(item.node.id)}
                                 on:click={(e) => toggleNode(item.node, e)}
-                                title={collapsedIds.has(item.node.id) ? "展开子标题" : "折叠子标题"}
+                                title={collapsedIds.has(item.node.id) ? "Expand subheadings" : "Collapse subheadings"}
                                 role="button"
                                 tabindex="0"
                             >
@@ -399,7 +399,7 @@
 
                         <!-- Current line indicator -->
                         {#if item.isCurrent}
-                            <span class="a1-current-tag" title="当前阅读位置">当前</span>
+                            <span class="a1-current-tag" title="Current reading position">Current</span>
                         {/if}
 
                         <!-- Line number indicator -->

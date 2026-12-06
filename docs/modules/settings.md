@@ -20,7 +20,7 @@ Persisted plugin options and the Obsidian settings tab. Types live in `src/types
 
 1. First load: `A1PowerToysPlugin.loadSettings` merges `DEFAULT_SETTINGS` with `loadData()`.
 2. User opens Settings → Community plugins → A1 PowerToys → `A1PowerToysSettingTab.display()`.
-3. `containerEl.empty()`; heading “A1 PowerToys Settings”; intro paragraph; section “📖 Quick Outline (快速悬浮大纲)”.
+3. `containerEl.empty()`; section “Quick Outline”.
 4. Toggle/slider `onChange` writes `this.plugin.settings.outline.<field>` then `saveSettings()` → `Plugin.saveData`.
 5. Next modal `onOpen` reads `plugin.settings.outline` (size CSS vars, Svelte `settings` prop). `enabled` is enforced in `openQuickOutlineModal`, not in the tab.
 6. Section “🧩 More Power Modules” is italic placeholder copy only; it writes nothing.

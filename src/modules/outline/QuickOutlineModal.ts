@@ -24,8 +24,15 @@ export class QuickOutlineModal extends Modal {
     }
 
     onOpen(): void {
-        const { contentEl, modalEl } = this;
+        const { contentEl, modalEl, containerEl } = this;
         contentEl.empty();
+
+        // When a leaf is in browser Fullscreen (e.g. A1ProZen), portals on document.body
+        // sit outside the top-layer; reparent into fullscreenElement so the modal is visible.
+        const fsEl = document.fullscreenElement;
+        if (fsEl && !fsEl.contains(containerEl)) {
+            fsEl.appendChild(containerEl);
+        }
 
         modalEl.addClass("a1-powertoys-modal");
         modalEl.addClass("a1-outline-modal");
@@ -33,8 +40,10 @@ export class QuickOutlineModal extends Modal {
         // Set dimensions based on settings
         const width = this.plugin.settings.outline.modalWidth ?? 85;
         const height = this.plugin.settings.outline.modalHeight ?? 85;
-        modalEl.style.setProperty("--a1-outline-width", `${width}vw`);
-        modalEl.style.setProperty("--a1-outline-height", `${height}vh`);
+        modalEl.setCssProps({
+            "--a1-outline-width": `${width}vw`,
+            "--a1-outline-height": `${height}vh`,
+        });
 
         this.component = new QuickOutlineModalView({
             target: contentEl,

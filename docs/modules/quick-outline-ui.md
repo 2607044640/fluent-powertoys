@@ -23,7 +23,7 @@ Floating outline: Obsidian `Modal` shell (`QuickOutlineModal.ts`) plus Svelte tr
 3. Svelte: `tree = buildHeadingTree(headings)` (does **not** import `flattenHeadingTree`); `currentLine = findCurrentHeadingLine(headings, activeView)`; if `!settings.defaultExpandAll` then `collapseAll()`.
 4. `visibleItems = computeVisibleItems(...)`. Empty query: walk tree, hide children of collapsed ids, mark `isCurrent`. Non-empty query: collect nodes whose `cleanHeading` or `heading` includes the lowercased query (`isMatched: true`), ignoring collapse; chevrons are hidden while searching.
 5. `onMount`: optional `searchInputEl.focus()` if `autoFocusSearch`; select the current-line row and `scrollIntoView`.
-6. Click / Enter on a row → `handleHeadingClick` → `jumpToHeading(app, file, node.line, node.heading, activeView)` → `onClose()` if `autoCloseOnJump`. “文首” uses `jumpToHeading(..., 0, "", activeView)`.
+6. Click / Enter on a row → `handleHeadingClick` → `jumpToHeading(app, file, node.line, node.heading, activeView)` → `onClose()` if `autoCloseOnJump`. “Top” uses `jumpToHeading(..., 0, "", activeView)`.
 7. Escape, header close, or native-close-is-hidden CSS → `onClose()` → `Modal.close` → `onClose` `$destroy()`s the component.
 
 ## Side-effects API
@@ -66,7 +66,7 @@ Floating outline: Obsidian `Modal` shell (`QuickOutlineModal.ts`) plus Svelte tr
 ### Row chrome that must stay consistent
 
 1. Level badge is `{item.node.level}` with class `badge-h{level}` when `showLevelBadges` is on — numeric only, no `H` prefix.
-2. Line label is `L.{item.node.line + 1}` (1-based). Current-row tag text is `当前`.
+2. Line label is `L.{item.node.line + 1}` (1-based). Current-row tag text is `Current`.
 
 <!-- BEGIN USER-SPECIFIED -->
 <!-- END USER-SPECIFIED -->

@@ -2,7 +2,7 @@
 
 **id:** `a1-powertoys` · **class:** `A1PowerToysPlugin` (`src/main.ts`) · **bundle:** `esbuild.config.mjs` → `main.js` + `styles.css` · **manifest:** v1.0.0, `minAppVersion` 0.15.0, `isDesktopOnly: false`
 
-Obsidian host plugin. `onload` loads settings, registers `A1PowerToysSettingTab`, and adds one command. Quick Outline is the only implemented module; the settings tab keeps a “More Power Modules” placeholder with no extra commands or code.
+Obsidian host plugin. `onload` loads settings, registers `A1PowerToysSettingTab`, and adds host commands. Implemented modules: **Quick Outline** and **System Explorer**; the settings tab keeps a “More Power Modules” placeholder for future utilities.
 
 ## Global Invariants
 
@@ -14,10 +14,11 @@ Obsidian host plugin. `onload` loads settings, registers `A1PowerToysSettingTab`
 
 | Subsystem | Doc | Owns | Do not put here |
 |---|---|---|---|
-| Plugin host | [plugin-host](./docs/modules/plugin-host.md) | `src/main.ts` lifecycle, command `open-quick-outline`, `openQuickOutlineModal` | Heading tree, Svelte markup, setting widgets |
+| Plugin host | [plugin-host](./docs/modules/plugin-host.md) | `src/main.ts` lifecycle, commands (`open-quick-outline`, `reveal-in-system-explorer`), dispatchers | Heading tree, Svelte markup, setting widgets |
 | Settings | [settings](./docs/modules/settings.md) | `src/settings.ts`, `A1PowerToysSettings` in `src/types.ts` | Modal open, heading parse, jump |
 | Outline service | [outline-service](./docs/modules/outline-service.md) | `OutlineService.ts`, heading types in `src/types.ts` | Modal chrome, `saveSettings`, commands |
 | Quick Outline UI | [quick-outline-ui](./docs/modules/quick-outline-ui.md) | `QuickOutlineModal.ts`, `QuickOutlineModalView.svelte`, `src/styles.css` | `metadataCache` fetch, persistence |
+| System Explorer | — | `src/modules/explorer/SystemExplorerService.ts` (`revealFileInSystemExplorer`) | Command registration, settings persistence |
 
 ## Boot Path
 
@@ -31,7 +32,8 @@ Obsidian host plugin. `onload` loads settings, registers `A1PowerToysSettingTab`
 - `HeadingNode`: `id`, `heading`, `cleanHeading`, `level`, `line`, `children`, optional `collapsed`.
 - `FlattenedHeadingItem`: `node`, `depth`, `visible`, optional `isCurrent` / `isMatched`.
 - `QuickOutlineSettings`: `enabled`, `modalWidth`, `modalHeight`, `autoCloseOnJump`, `autoFocusSearch`, `showLevelBadges`, `defaultExpandAll`.
-- `A1PowerToysSettings`: `{ outline: QuickOutlineSettings }` — only namespace in live code.
+- `SystemExplorerSettings`: `enabled`.
+- `A1PowerToysSettings`: `{ outline: QuickOutlineSettings; explorer: SystemExplorerSettings }`.
 
 `flattenHeadingTree` is exported from OutlineService. The Svelte view does **not** call it; it walks the tree in `computeVisibleItems` and tracks fold with a `collapsedIds` Set. Treat `HeadingNode.collapsed` as unused by the modal.
 

@@ -23,7 +23,7 @@ Pure-ish heading helpers in `src/modules/outline/OutlineService.ts`, plus `Headi
 2. For each heading: `id = \`h-${index}-${h.position.start.line}\``, `cleanHeading = cleanHeadingText(h.heading)` (wikilinks, markdown links, `*_`~==` stripped), `line = h.position.start.line`, `collapsed: false`.
 3. Stack: pop while `stack.top.level >= h.level`; else push as child of top, or root if stack empty.
 4. `findCurrentHeadingLine(headings, activeView)`: no view or empty headings → `null`. Source mode → `editor.getCursor().line`. Preview reads `(activeView as any).previewMode?.containerEl`; if `scrollTop === 0` → first heading line and return. If preview is scrolled, `targetLine` stays `0` (no scroll-to-line mapping). Then last heading with `position.start.line <= targetLine`, else first heading line.
-5. On jump: `jumpToHeading(app, file, line, headingText, activeView)`. Pass raw `node.heading`, not `cleanHeading`. “文首” passes `line = 0` and `headingText = ""`.
+5. On jump: `jumpToHeading(app, file, line, headingText, activeView)`. Pass raw `node.heading`, not `cleanHeading`. “Top” passes `line = 0` and `headingText = ""`.
 6. If `!activeView` or `activeView.file.path !== file.path` → `app.workspace.getLeaf(false).openFile(file, { eState: { line, subpath: "#" + headingText } })` and return.
 7. Else `setActiveLeaf(activeView.leaf, { focus: true })`. Source → cursor `{ line, ch: 0 }` and `scrollIntoView`. Preview → `setEphemeralState({ line, subpath: "#" + headingText })`.
 

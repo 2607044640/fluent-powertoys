@@ -26,6 +26,11 @@ export interface QuickOutlineSettings {
     defaultExpandAll: boolean;
 }
 
+export interface SystemExplorerSettings {
+    enabled: boolean;
+}
+
 export interface A1PowerToysSettings {
     outline: QuickOutlineSettings;
+    explorer: SystemExplorerSettings;
 }

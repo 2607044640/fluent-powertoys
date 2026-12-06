@@ -12,6 +12,9 @@ export const DEFAULT_SETTINGS: A1PowerToysSettings = {
         showLevelBadges: true,
         defaultExpandAll: true,
     },
+    explorer: {
+        enabled: true,
+    },
 };
 
 export class A1PowerToysSettingTab extends PluginSettingTab {
@@ -26,16 +29,10 @@ export class A1PowerToysSettingTab extends PluginSettingTab {
         const { containerEl } = this;
         containerEl.empty();
 
-        containerEl.createEl("h2", { text: "A1 PowerToys Settings" });
-        containerEl.createEl("p", {
-            text: "Modular productivity utilities for Obsidian. Customize active modules below.",
-            cls: "setting-item-description",
-        });
-
         // ==========================================
-        // Quick Outline Module Settings
+        // Quick Outline Module
         // ==========================================
-        containerEl.createEl("h3", { text: "📖 Quick Outline (快速悬浮大纲)" });
+        new Setting(containerEl).setName("Quick Outline").setHeading();
 
         new Setting(containerEl)
             .setName("Enable Quick Outline")
@@ -126,14 +123,33 @@ export class A1PowerToysSettingTab extends PluginSettingTab {
             );
 
         // ==========================================
+        // System Explorer Module Settings
+        // ==========================================
+        new Setting(containerEl).setName("System Explorer").setHeading();
+
+        new Setting(containerEl)
+            .setName("Enable Reveal in System Explorer")
+            .setDesc("Enable the command to open the active file's folder and select it in Windows Explorer / Finder.")
+            .addToggle((toggle) =>
+                toggle
+                    .setValue(this.plugin.settings.explorer.enabled)
+                    .onChange(async (value) => {
+                        this.plugin.settings.explorer.enabled = value;
+                        await this.plugin.saveSettings();
+                    })
+            );
+
+        // ==========================================
         // Extensible Future Modules Section
         // ==========================================
-        containerEl.createEl("h3", { text: "🧩 More Power Modules" });
+        new Setting(containerEl).setName("More Power Modules").setHeading();
         const comingSoonDesc = containerEl.createEl("p", {
             cls: "setting-item-description",
-            text: "A1 PowerToys is designed as an extensible utility container. More convenience tools will be added here in upcoming versions.",
+            text: "Fluent PowerToys is designed as an extensible utility container. More convenience tools will be added here in upcoming versions.",
         });
-        comingSoonDesc.style.fontStyle = "italic";
-        comingSoonDesc.style.color = "var(--text-muted)";
+        comingSoonDesc.setCssStyles({
+            fontStyle: "italic",
+            color: "var(--text-muted)",
+        });
     }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "a1-powertoys",
+  "name": "fluent-powertoys",
   "version": "1.0.0",
   "description": "Modular productivity toolkit for Obsidian, featuring floating quick outline and power utilities.",
   "main": "main.js",
@@ -19,7 +19,6 @@
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^20.11.0",
-    "builtin-modules": "^3.3.0",
     "esbuild": "^0.20.0",
     "esbuild-svelte": "^0.8.0",
     "obsidian": "latest",

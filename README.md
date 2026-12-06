@@ -1,43 +1,57 @@
-# A1 PowerToys
+# Fluent PowerToys
 
-Obsidian plugin (`id`: `a1-powertoys`, v1.0.0). Modular productivity host. The implemented module is **Quick Outline**: a large floating heading tree with search, fold, and jump.
+Modular productivity toolkit for Obsidian featuring a floating heading outline and system file-explorer integration.
 
-Architecture: [ARCHITECTURE.md](./ARCHITECTURE.md).
+## Features
 
-## Install and build
+### 1. Quick Outline
 
-- Runtime files: `manifest.json`, `main.js`, `styles.css`.
-- Source entry: `src/main.ts`. Bundle: `npm run dev` (watch) or `npm run build` (`esbuild.config.mjs` → `main.js`; CSS copied to `styles.css`).
-- `minAppVersion`: 0.15.0. `isDesktopOnly`: false.
+- Floating heading tree modal populated from `metadataCache` with live search filtering.
+- Direct jump-to-heading that aligns the target heading to the top of the viewport in both edit and reading modes.
+- Expand/collapse controls, jump-to-top action, level badges, and current reading position indicator.
+- Keyboard navigation with IME composition handling and fullscreen container support (`document.fullscreenElement`).
 
-## Quick Outline
+### 2. System Explorer
 
-Command palette: **Open Quick Outline (快速悬浮大纲)** (`open-quick-outline`). No default hotkey (assign one in Obsidian Hotkeys). Requires an active file. If the module is disabled in settings, a Notice is shown and the modal does not open.
+- Reveals the active note in the OS file manager (Windows Explorer `/select` or macOS Finder) via command palette.
 
-Headings come from `metadataCache` (not a second Markdown parse). Wiki and markdown links in titles display as cleaned text. The modal size follows Settings (default 85% × 85%).
+## Commands
 
-| Input | Effect |
-|---|---|
-| Type in search (IME-safe; typing still goes to search if the list is focused) | Filter headings; matches ignore fold |
-| ↑ / ↓ | Move selection; Enter jumps |
-| Esc / close | Dismiss |
-| Chevron, 展开, 折叠 | Fold one node / expand all / collapse all |
-| 文首 | Jump to line 0 |
-| Row click | Jump to that heading |
-
-Jump in source moves the cursor and scrolls. Jump in preview uses ephemeral state (`#heading`). If the file is not the active view, the leaf opens that file. “Auto-close on jump” (default on) closes the modal after a jump.
-
-## Settings
-
-Settings → A1 PowerToys:
-
-| Setting | Default | Role |
+| Command Name | Command ID | Behavior |
 |---|---|---|
-| Enable Quick Outline | on | Master switch (`Notice` if command runs while off) |
-| Modal Width / Height (%) | 85 (40–98) | `vw` / `vh` on the modal |
-| Auto-close on jump | on | Close after heading or 文首 |
-| Auto-focus search | on | Focus the search box on open |
-| Show level badges | on | Numeric 1–6 pills (not `H1` prefixes) |
-| Default expand all | on | If off, all parents start collapsed |
+| Open Quick Outline | `open-quick-outline` | Opens the floating heading outline for the active Markdown note. |
+| Reveal Active File in System Explorer | `reveal-in-system-explorer` | Opens the active note's directory and selects the file in the OS file manager. |
 
-“More Power Modules” is placeholder copy; no other modules are registered.
+No default hotkeys are registered; bind shortcuts in Obsidian Hotkeys.
+
+## Configuration
+
+| Option | Default | Effect |
+|---|---|---|
+| Enable Quick Outline | `true` | Enables or disables the Quick Outline command. |
+| Modal Width (%) | `85` | Sets modal width in `vw` (range `40`–`98`). |
+| Modal Height (%) | `85` | Sets modal height in `vh` (range `40`–`98`). |
+| Auto-close on jump | `true` | Closes the modal immediately after jumping to a heading or top. |
+| Auto-focus search | `true` | Focuses the search input when the modal opens. |
+| Show level badges | `true` | Shows H1–H6 numeric badges beside headings. |
+| Default expand all | `true` | Expands all heading levels when the modal opens. |
+| Enable Reveal in System Explorer | `true` | Enables or disables the System Explorer reveal command. |
+
+## Installation
+
+Minimum Obsidian version: `1.4.11`.
+
+- **Manual / BRAT**: Copy `manifest.json`, `main.js`, and `styles.css` into `.obsidian/plugins/fluent-powertoys/` and enable **Fluent PowerToys** in Community Plugins.
+
+## Development
+
+```bash
+npm install
+npm run build
+```
+
+`npm run build` runs the pre-build compliance guard, bundles `src/main.ts` to `main.js`, and copies `main.css` to `styles.css`.
+
+## License
+
+MIT License — see [LICENSE](./LICENSE).

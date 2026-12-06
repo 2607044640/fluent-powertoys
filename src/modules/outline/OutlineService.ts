@@ -106,14 +106,13 @@ export function jumpToHeading(
     if (activeView.getMode() === "source") {
         const editor = activeView.editor;
         editor.setCursor({ line, ch: 0 });
-        editor.scrollIntoView(
-            { from: { line, ch: 0 }, to: { line, ch: 0 } },
-            true
-        );
+        // Scroll the target line to the top of the viewport instead of centering it
+        activeView.currentMode.applyScroll(line);
     } else {
         activeView.setEphemeralState({
             line,
             subpath: "#" + headingText,
         });
+        activeView.currentMode.applyScroll(line);
     }
 }

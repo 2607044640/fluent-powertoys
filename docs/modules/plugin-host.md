@@ -21,7 +21,7 @@
 1. Obsidian loads the plugin → `A1PowerToysPlugin.onload`.
 2. `loadSettings()`: `Object.assign({}, DEFAULT_SETTINGS, await this.loadData())`; if `settings.outline` is missing, clone `DEFAULT_SETTINGS.outline`.
 3. `addSettingTab(new A1PowerToysSettingTab(this.app, this))`.
-4. `addCommand({ id: "open-quick-outline", name: "Open Quick Outline (快速悬浮大纲)", checkCallback })`.
+4. `addCommand({ id: "open-quick-outline", name: "Open Quick Outline", checkCallback })`.
 5. User runs the command: `getActiveViewOfType(MarkdownView)` and `activeView?.file ?? getActiveFile()`. If no file → `false`. If `checking` → `true`. Else `openQuickOutlineModal(activeFile, activeView)`.
 6. If `!settings.outline.enabled` → `new Notice("Quick Outline module is disabled in A1 PowerToys settings.")` and return.
 7. `headings = app.metadataCache.getFileCache(file)?.headings ?? []`.
